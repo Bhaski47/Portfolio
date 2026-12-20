@@ -1,29 +1,56 @@
-import React, { useRef } from "react";
+import { useEffect, useRef } from "react";
+import { scroll } from "framer-motion";
 import styles from "../../styles/parallax.module.scss";
-import {motion,useScroll, useTransform} from 'framer-motion';
 
-const Parallax = React.memo(() => {
-  const ref = useRef();
-  const {scrollYProgress} = useScroll({
-    target:ref,
-    offset:["start start","end start"]
-  });
-  const ysky = useTransform(scrollYProgress,[0,1],["0%","40%"])
-  const ysun = useTransform(scrollYProgress,[0,1],["0%","50%"])
-  const ym1 = useTransform(scrollYProgress,[0,1],["0%","30%"])
-  const ym2 = useTransform(scrollYProgress,[0,1],["0%","20%"])
-  const sm = useTransform(scrollYProgress,[0,1],["0%","10%"])
+const layers = [
+  ["sky", 40],
+  ["sun", 50],
+  ["mountain1", 30],
+  ["mountain2", 20],
+  ["smallmountain", 10],
+];
+
+export default function Parallax() {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (CSS.supports("animation-timeline: --mountain-scroll") &&
+        CSS.supports("animation-range: exit-crossing")) return;
+
+    const target = ref.current;
+    const elements = Array.from(target.children);
+    const motionAllowed = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    let stop;
+
+    function update() {
+      stop?.();
+      stop = undefined;
+      if (!motionAllowed.matches) {
+        elements.forEach(element => element.style.removeProperty("transform"));
+        return;
+      }
+
+      stop = scroll(progress => {
+        elements.forEach((element, index) => {
+          element.style.transform = `translateY(calc(${progress * layers[index][1]} * var(--travel-unit)))`;
+        });
+      }, { target, offset: ["start start", "end start"] });
+    }
+
+    update();
+    motionAllowed.addEventListener("change", update);
+    return () => {
+      stop?.();
+      motionAllowed.removeEventListener("change", update);
+    };
+  }, []);
+
   return (
-    <section id="home">
-      <div className={styles.parallax} ref={ref}>
-        <motion.div className={styles.sky} style={{y:ysky}} ></motion.div>
-        <motion.div className={styles.sun} style={{y:ysun}}></motion.div>
-        <motion.div className={styles.mountain1} style={{y:ym1}}></motion.div>
-        <motion.div className={styles.mountain2} style={{y:ym2}}></motion.div>
-        <motion.div className={styles.smallmountain} style={{y:sm}}></motion.div>
-      </div>
-    </section>
+    <div className={styles.parallax} ref={ref} aria-hidden="true">
+      {layers.map(([name, distance]) => (
+        <div key={name} className={`${styles.layer} ${styles[name]}`}
+          style={{ "--travel": distance }} />
+      ))}
+    </div>
   );
-})
-
-export default Parallax;
+}

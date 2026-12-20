@@ -1,21 +1,20 @@
 import React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import styles from "../styles/feature/icon.about.scss";
+import "../styles/feature/icon.about.scss";
 
-function Icon({ icons, id, link }) {
+function Icon({ icons, label, link }) {
   return (
     <a
       href={link}
       target="_blank"
       rel="noopener noreferrer"
-      className={styles.align}
+      className="portfolio-social-link"
+      aria-label={label}
     >
       <FontAwesomeIcon
         icon={icons}
         size="3x"
-        color="white"
-        className={styles.icon}
-        style={id === 1 ? {} : { marginLeft: "30px" }}
+        aria-hidden="true"
       />
     </a>
   );

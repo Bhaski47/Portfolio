@@ -13,17 +13,17 @@ import mouse from "../assets/img/icons/mouse.png";
 
 const icons = [
   {
-    id: 1,
+    label: "LinkedIn",
     icon: faLinkedin,
     link: "https://www.linkedin.com/in/bhaskar-g-9808612a0/",
   },
   {
-    id: 2,
+    label: "GitHub",
     icon: faGithub,
     link: "https://github.com/Bhaski47",
   },
   {
-    id: 3,
+    label: "Instagram",
     icon: faInstagram,
     link: "https://instagram.com/bhaskarg2003",
   },
@@ -39,11 +39,12 @@ function Home() {
           <h2>I am</h2>
           <br />
           <h1>Bhaskar G</h1>
-          {icons.map((data, index) => (
-            <Icon key={index} icons={data.icon} id={data.id} link={data.link} />
+          {icons.map(({ icon, label, link }) => (
+            <Icon key={label} icons={icon} label={label} link={link} />
           ))}
           <br />
           <ScrollLink
+            className={styles.scrollCue}
             to="about"
             smooth={true}
             duration={500}

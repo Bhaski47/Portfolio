@@ -1,0 +1,50 @@
+$display: Poppins, system-ui, sans-serif;
+$body: system-ui, sans-serif;
+
+$text: #fff5fa;
+$muted: #e0d5e5;
+$accent: #fac1dc;
+$highlight: #ffe9ab;
+$ink: #28182d;
+
+$section-title: clamp(38px, 5.4vw, 82px);
+$paragraph: clamp(16px, 1.27vw, 19px);
+$label: 13px;
+$action: 15px;
+
+@mixin heading {
+  font-family: $display;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -.05em;
+}
+
+@mixin action {
+  font-family: $body;
+  font-size: $action;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+@mixin primary-action {
+  color: $ink;
+  background: $accent;
+  border-color: transparent;
+  text-decoration: none;
+
+  &:hover:not(:disabled) {
+    background: $highlight;
+  }
+}
+
+@mixin secondary-action {
+  color: $text;
+  background: transparent;
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: .26em;
+
+  &:hover {
+    color: $highlight;
+  }
+}

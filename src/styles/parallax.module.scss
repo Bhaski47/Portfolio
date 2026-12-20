@@ -1,55 +1,136 @@
-@use "../styles/mobile/feature/_parallax.scss";
-@use "../styles/tablet/feature/_parallaxTab.scss";
+.parallax {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  // Clipping without an inner scroll container keeps the timeline on page scroll.
+  overflow: clip;
+  background: url("../assets/img/hero-wallpaper.webp") center / cover no-repeat;
+}
 
-@media screen and (min-width: 1024px) {
+.layer {
+  display: none;
+  --travel-unit: 1%;
+}
+
+@media screen and (max-width: 768px) and (orientation: portrait) {
   .parallax {
-    background: linear-gradient(
-      315deg,
-      rgba(3, 169, 244, 1) 0%,
-      rgba(255, 0, 88, 1) 100%
-    );
-    height: 100%;
-    width: 100%;
-    position: relative;
-    overflow: hidden;
-    will-change: transform;
-    .sky,
-    .sun,
-    .mountain1,
-    .mountain2,
-    .smallmountain {
-      background-size: cover;
-      background-position: center;
-      height: 100%;
-      width: 100%;
-      position: absolute;
-      top: 0;
-      z-index: 1;
-      will-change: transform;
-      transform: 3d(0,0,0);
+    background-image: url("../assets/img/hero-wallpaper-small.webp");
+    background-position: 48.4% center;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .layer {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: center / cover no-repeat;
+  }
+
+  .sky { background-image: url("../assets/img/a6.webp"); }
+  .sun { background-image: url("../assets/img/a4.webp"); }
+  .mountain1 { z-index: 989; background-image: url("../assets/img/a5.webp"); }
+  .mountain2 { z-index: 991; background-image: url("../assets/img/a2.webp"); }
+  .smallmountain { z-index: 992; background-image: url("../assets/img/a3.webp"); }
+}
+
+// Each crop retains its position on the original 1920 × 1080 canvas.
+// Scale that canvas as background-size: cover would, then paint only the crop.
+@supports (width: 1cqw) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .parallax { container-type: size; }
+
+    .layer {
+      --art-pixel: max(100cqw / 1920, 100cqh / 1080);
+      --travel-unit: 1cqh;
+      inset: auto;
+      top: calc((100cqh - 1080 * var(--art-pixel)) / 2 + var(--crop-y, 0) * var(--art-pixel));
+      left: calc((100cqw - 1920 * var(--art-pixel)) / 2 + var(--crop-x, 0) * var(--art-pixel));
+      width: calc(var(--crop-width) * var(--art-pixel));
+      height: calc(var(--crop-height) * var(--art-pixel));
+      background-size: 100% 100%;
     }
 
     .sky {
-      background-image: url("../assets/img/a6.webp");
+      --crop-width: 1920;
+      --crop-height: 672;
+      background-image: url("../assets/img/parallax-layer-6-hd.webp");
     }
 
     .sun {
-      background-image: url("../assets/img/a4.webp");
+      --crop-x: 734;
+      --crop-y: 296;
+      --crop-width: 398;
+      --crop-height: 262;
+      background-image: url("../assets/img/parallax-layer-4-hd.webp");
     }
 
     .mountain1 {
-      z-index: 989;
-      background-image: url("../assets/img/a5.webp");
+      --crop-y: 332;
+      --crop-width: 1713;
+      --crop-height: 494;
+      background-image: url("../assets/img/parallax-layer-5-hd.webp");
     }
 
     .mountain2 {
-      z-index: 991;
-      background-image: url("../assets/img/a2.webp");
+      --crop-y: 419;
+      --crop-width: 1920;
+      --crop-height: 661;
+      background-image: url("../assets/img/parallax-layer-2-hd.webp");
     }
 
     .smallmountain {
-      z-index: 992;
-      background-image: url("../assets/img/a3.webp");
+      --crop-y: 851;
+      --crop-width: 1920;
+      --crop-height: 229;
+      background-image: url("../assets/img/parallax-layer-3-hd.webp");
     }
   }
+
+  // Keep portrait layers as narrow as the screen. Position the source
+  // inside each strip so all five crops share the wallpaper's focal point.
+  @media (max-width: 768px) and (orientation: portrait) {
+    .layer {
+      left: 0;
+      width: 100%;
+      background-size: calc(var(--crop-width) * var(--art-pixel)) 100%;
+      background-position: calc((100cqw - 1920 * var(--art-pixel)) * .484 + var(--crop-x, 0) * var(--art-pixel)) 0;
+    }
+  }
+
+  @media (min-width: 1921px), (min-height: 1081px), (min-resolution: 1.75dppx) and (min-width: 1024px) {
+    @media screen and (prefers-reduced-motion: no-preference) {
+      .sky { background-image: url("../assets/img/parallax-layer-6-uhd.webp"); }
+      .sun { background-image: url("../assets/img/parallax-layer-4-uhd.webp"); }
+      .mountain1 { background-image: url("../assets/img/parallax-layer-5-uhd.webp"); }
+      .mountain2 { background-image: url("../assets/img/parallax-layer-2-uhd.webp"); }
+      .smallmountain { background-image: url("../assets/img/parallax-layer-3-uhd.webp"); }
+    }
+  }
+}
+
+@supports (animation-timeline: --mountain-scroll) and (animation-range: exit-crossing) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .parallax {
+      view-timeline-name: --mountain-scroll;
+      view-timeline-axis: block;
+    }
+
+    .layer {
+      // Keep longhands here. The production minifier can move a shorthand
+      // after animation-timeline, resetting the timeline to the page clock.
+      animation-name: mountain-parallax;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --mountain-scroll;
+      animation-range: exit-crossing;
+    }
+  }
+}
+
+@keyframes mountain-parallax {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(var(--travel) * var(--travel-unit))); }
 }

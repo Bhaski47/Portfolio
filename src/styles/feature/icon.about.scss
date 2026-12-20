@@ -1,10 +1,38 @@
-.align {
-    &:hover {
-      .icon {
-        transform: scale(1.2); // Adjust the scale factor as needed
-      }
-      .icon:hover {
-        transform: scale(1.2); // Adjust the scale factor as needed
-      }
-    }
+.portfolio-social-link {
+  --social-highlight: #7fffe1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: white;
+  vertical-align: middle;
+  border-radius: 6px;
+
+  & + & { margin-inline-start: 30px; }
+
+  &:focus-visible {
+    outline: 2px solid var(--social-highlight);
+    outline-offset: 5px;
   }
+
+  &:focus-visible svg {
+    color: var(--social-highlight);
+  }
+}
+
+@media (hover: hover) {
+  .portfolio-social-link:hover svg {
+    color: var(--social-highlight);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .portfolio-social-link svg {
+    transition: color 180ms ease-out, transform 180ms ease-out;
+  }
+
+  .portfolio-social-link:hover svg {
+    transform: translateY(-3px);
+  }
+}

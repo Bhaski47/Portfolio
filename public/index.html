@@ -2,7 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a1424" />
     <meta
     name="Description"
     content="Bhaskar's Portfolio"
@@ -15,10 +17,11 @@
         box-sizing: border-box;
         scroll-behavior: smooth;
       }
-      html{
-        scroll-behavior: smooth;
+      html, body {
+        color-scheme: dark;
+        background-color: #0a1424;
       }
-      section{
+      section:not(.Toastify){
         scroll-behavior: smooth;
         height: 100vh;
       }
