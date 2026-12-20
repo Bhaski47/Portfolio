@@ -228,9 +228,7 @@ section.body {
   font-size: 13px;
   line-height: 1.5;
 
-  &:empty {
-    display: none;
-  }
+  min-height: 1.5em;
 
   &[data-state="failed"] {
     color: var(--contact-accent);

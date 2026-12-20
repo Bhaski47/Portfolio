@@ -1,0 +1,54 @@
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.current, .text {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.liveDot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 7px;
+  border-radius: 50%;
+  background: var(--live-dot, #fff0b0);
+  vertical-align: .08em;
+}
+
+.text { color: var(--live-text, #f6a3ca); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .liveDot { animation: livePulse 2.4s ease-in-out infinite var(--live-play-state); }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    .text {
+      // Keep the glyphs fixed. Both ends of the sweep are solid pink.
+      color: var(--live-text, transparent);
+      background-image: var(--live-shimmer, linear-gradient(100deg,
+        #f6a3ca 35%, #ffc3bd 43%, #fff0b0 50%, #ffc3bd 57%, #f6a3ca 65%));
+      background-size: 300% 100%;
+      background-repeat: no-repeat;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: shimmerSweep 4s linear infinite var(--live-play-state);
+    }
+  }
+}
+
+@keyframes livePulse {
+  50% { opacity: .6; transform: scale(.78); }
+}
+
+@keyframes shimmerSweep {
+  0% { background-position: 100% 50%; }
+  80%, 100% { background-position: 0% 50%; }
+}

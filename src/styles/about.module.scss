@@ -67,9 +67,10 @@ section.body {
     color: inherit;
   }
 
-  .pursuing { color: inherit; }
-  .liveDot { background: currentColor; animation: none; }
-  .shimmer { display: none; }
+  --live-text: currentColor;
+  --live-dot: currentColor;
+  --live-play-state: paused;
+  --live-shimmer: none;
 }
 
 .label {
@@ -150,50 +151,6 @@ section.body {
 @media (prefers-reduced-motion: reduce) {
   .sun { transform: none !important; }
   .sunlitText { display: none; }
-}
-
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.current, .pursuing {
-  display: inline-block;
-  white-space: nowrap;
-}
-
-.liveDot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-inline-end: 7px;
-  border-radius: 50%;
-  background: #fff0b0;
-  vertical-align: .08em;
-}
-
-.pursuing {
-  position: relative;
-  color: #f6a3ca;
-}
-
-.shimmer {
-  display: none;
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-
-  span {
-    display: block;
-    color: transparent;
-    background: linear-gradient(100deg, #f6a3ca 18%, #fff0b0 55%, #f6a3ca 85%);
-    background-clip: text;
-  }
 }
 
 .journey {
@@ -358,6 +315,7 @@ section.body {
 
 @media (prefers-reduced-motion: no-preference) {
   .body {
+    --live-play-state: var(--about-play-state);
     --about-play-state: paused;
 
     &[data-about-visible="true"] { --about-play-state: running; }
@@ -383,15 +341,6 @@ section.body {
     }
   }
 
-  .liveDot { animation: livePulse 2.4s ease-in-out infinite var(--about-play-state); }
-
-  .shimmer {
-    display: block;
-    animation: shimmerSweep 4s ease-in-out infinite var(--about-play-state);
-
-    span { animation: shimmerCounter 4s ease-in-out infinite var(--about-play-state); }
-  }
-
   .drawnThread {
     stroke-dasharray: 1;
     animation: threadDraw .9s ease-out both var(--about-play-state);
@@ -413,20 +362,6 @@ section.body {
 
 @keyframes sunFlow {
   to { transform: translateY(-63.397%); }
-}
-
-@keyframes livePulse {
-  50% { opacity: .6; transform: scale(.78); }
-}
-
-@keyframes shimmerSweep {
-  0%, 10% { transform: translateX(-100%); }
-  65%, 100% { transform: translateX(100%); }
-}
-
-@keyframes shimmerCounter {
-  0%, 10% { transform: translateX(100%); }
-  65%, 100% { transform: translateX(-100%); }
 }
 
 @keyframes threadDraw {

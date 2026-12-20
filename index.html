@@ -3,26 +3,25 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0a1424" />
-    <meta
-    name="Description"
-    content="Bhaskar's Portfolio"
-    />
-    <title>Bhaskar</title>
+    <meta name="description" content="Bhaskar G’s full-stack development portfolio" />
+    <title>Bhaskar G | Portfolio</title>
     <style>
       *{
         padding: 0;
         margin: 0;
         box-sizing: border-box;
-        scroll-behavior: smooth;
       }
       html, body {
         color-scheme: dark;
         background-color: #0a1424;
       }
-      section:not(.Toastify){
-        scroll-behavior: smooth;
+      @media (prefers-reduced-motion: no-preference) {
+        html { scroll-behavior: smooth; }
+      }
+      section {
         height: 100vh;
       }
     </style>
@@ -30,5 +29,6 @@
   <body>
     <noscript>You need to enable JavaScript to run this app perfectly and enable all features.</noscript>
     <div id="root"></div>
+    <script type="module" src="/src/index.jsx"></script>
   </body>
 </html>

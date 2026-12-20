@@ -1,6 +1,6 @@
 @use "../styles/mobile/_home.scss";
 @use '../styles/tablet/_homeTab.scss';
-@import url(_fonts.scss);
+@use "fonts";
 @media screen and (min-width: 1024px) {
   .main {
     z-index: 900;
@@ -29,5 +29,31 @@
         }
       }
     }
+  }
+}
+
+.scrollCue {
+  display: inline-block;
+  margin-top: 20px;
+  &:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+  img { display: block; margin: auto; rotate: 180deg; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .main[data-visible="true"] .scrollCue:not(:focus-visible) img {
+    animation: scrollHint 2s linear infinite;
+  }
+}
+
+@keyframes scrollHint {
+  0%, 100% { opacity: .35; }
+  50% { translate: 0 20px; opacity: 1; }
+}
+
+@media (min-width: 768px) and (max-height: 680px) {
+  .main .container .box {
+    height: auto;
+    h1 { font-size: min(8vw, 14svh); }
+    h2 { font-size: min(3vw, 5svh); }
   }
 }

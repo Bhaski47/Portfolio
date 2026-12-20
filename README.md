@@ -26,9 +26,9 @@ Thanks to Framer Motion, my portfolio comes to life with stunning animations and
 
         cd Portfolio
 
-3. **Install Dependencies**
+3. **Install dependencies with Node 20.19+ on the 20.x line, or Node 22.12+**
 
-        npm install
+        npm ci
 
 4. **Run the Development Server**
 
@@ -36,6 +36,12 @@ Thanks to Framer Motion, my portfolio comes to life with stunning animations and
 
 5. **Open Your Browser**
 Visit `http://localhost:3000` to explore my portfolio in all its glory!
+
+## Build and test
+
+Run `npm run build` to generate the static site in `build/`. Use the repository root as the Vite project directory.
+
+Install the local test browsers once with `npx playwright install chromium firefox`. Run `npm test` for the production build and Chromium checks. Run `BROWSER=firefox npm test` for Firefox. Tests serve the compiled files from disk and mock EmailJS.
 
 ## Spread the Word! 📣
 

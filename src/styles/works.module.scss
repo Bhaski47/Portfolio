@@ -434,3 +434,12 @@ section.panel {
 @media (prefers-reduced-motion: reduce) {
   .panel * { transition: none !important; animation: none !important; }
 }
+
+.body[data-manual="true"] {
+  height: auto;
+  .panel {
+    position: relative;
+    height: auto;
+    padding-block: 12px 36px;
+  }
+}

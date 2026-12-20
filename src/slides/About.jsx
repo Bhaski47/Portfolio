@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef } from "react";
 import { scroll } from "framer-motion";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faLocationDot, faServer, faTerminal } from "@fortawesome/free-solid-svg-icons";
+import LiveLabel, { LiveDot } from "../components/common/LiveLabel";
 import portrait from "../assets/img/pi.webp";
 import styles from "../styles/about.module.scss";
 
@@ -20,24 +21,11 @@ const interests = [
   ["Chennai", faLocationDot],
 ];
 
-function LiveDot() {
-  return (
-    <>
-      <span className={styles.liveDot} aria-hidden="true" />
-      <span className={styles.srOnly}>currently </span>
-    </>
-  );
-}
-
 function Intro() {
   return (
     <>
       I’m an IT graduate and full-stack developer working with MERN, Spring Boot and Azure,
-      now <span className={styles.current}><LiveDot />
-        <span className={styles.pursuing}>
-          pursuing<span className={styles.shimmer} aria-hidden="true"><span>pursuing</span></span>
-        </span>
-      </span>{" "}a PGDM (2026–28) at LIBA in Chennai with a focus on FinOps.
+      now <LiveLabel prefix="currently ">pursuing</LiveLabel>{" "}a PGDM (2026–28) at LIBA in Chennai with a focus on FinOps.
       I build the software, and I’m learning to price it.
     </>
   );
@@ -80,7 +68,7 @@ function Journey() {
           {journey.map(({ title, detail, current }) => (
             <li key={title}>
               <span className={styles.node} data-journey-node="" aria-hidden="true" />
-              <h4>{current && <LiveDot />}{title}</h4>
+              <h4>{current && <LiveDot prefix="currently " />}{title}</h4>
               <p>{detail}</p>
             </li>
           ))}

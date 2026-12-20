@@ -8,31 +8,14 @@
     "@fortawesome/free-brands-svg-icons": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@fortawesome/react-fontawesome": "^3.5.0",
-    "@testing-library/jest-dom": "^8.0.0",
-    "@testing-library/react": "^16.3.3",
-    "@testing-library/user-event": "^14.6.15",
     "framer-motion": "^15.0.3",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-responsive-carousel": "^3.2.23",
-    "react-scripts": "5.0.1",
-    "react-scroll": "^1.9.3",
-    "react-toastify": "^11.2.0",
-    "sass": "^1.109.0",
-    "scroll-spy": "^1.0.3",
-    "web-vitals": "^6.2.3"
+    "react-dom": "^19.3.1"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "GENERATE_SOURCEMAP=false react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
-  },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
+    "start": "vite --port 3000",
+    "build": "vite build",
+    "test": "npm run build && node --test tests/*.test.mjs"
   },
   "browserslist": {
     "production": [
@@ -45,5 +28,14 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.4",
+    "sass": "^1.109.0",
+    "playwright": "^1.66.1"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
   }
 }

@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { useInView } from "framer-motion";
-import quillpocket from "../assets/img/quillpocket-workspace.webp";
+import LiveLabel from "../components/common/LiveLabel";
+import boardroom from "../assets/img/boardroom.webp";
 import styles from "../styles/skills.module.scss";
 
 const stages = [
@@ -130,7 +131,7 @@ function createRenderer(root, { path, total, end, radius, stops }) {
   const checkpoints = arrivals.slice(1, -1);
   const project = root.querySelector("article");
   const glow = root.querySelector("[data-glow]");
-  let previous, step;
+  let previous;
   let lastLength, point;
 
   return elapsed => {
@@ -164,13 +165,10 @@ function createRenderer(root, { path, total, end, radius, stops }) {
       glow.style.transform = `scale(${.55 + .45 * rise + .22 * fade})`;
     }
     const active = arrived ? -1 : index - 1;
-    const second = local >= 480;
-    if (active === previous && second === step) return;
+    if (active === previous) return;
     previous = active;
-    step = second;
     stages.forEach((el, i) => {
       el.dataset.lit = String(i === active);
-      el.dataset.second = String(i === active && second);
     });
     project.dataset.lit = String(arrived);
   };
@@ -218,18 +216,17 @@ export default function Skills() {
           <div className={styles.bend} data-bend="" aria-hidden="true" />
           <article className={styles.project}>
             <div className={styles.copy}>
-              <p className={styles.status}>Currently working on</p>
-              <h3>QuillPocket</h3>
-              <p className={styles.description}>A workspace for notes, tasks, and calendar planning.</p>
-              <p className={styles.stack}>Next.js · Spring Boot · MySQL</p>
+              <p className={styles.status}><LiveLabel>Currently working on</LiveLabel></p>
+              <h3>Boardroom</h3>
+              <p className={styles.description}>Teams value companies, bid in live auctions, and negotiate buyouts.</p>
+              <p className={styles.stack}>Next.js · Node.js · MongoDB</p>
               <div className={styles.links}>
-                <a href="https://quillpocket.vercel.app/">Try QuillPocket <span aria-hidden="true">↗</span></a>
-                <a href="https://github.com/Bhaski47/QuillPocket">View source <span aria-hidden="true">↗</span></a>
+                <a href="https://buyout-challenge.vercel.app/">Try Boardroom <span aria-hidden="true">↗</span></a>
               </div>
             </div>
             <div className={styles.frame}>
-              <img src={quillpocket} width="1054" height="496"
-                alt="QuillPocket notes list and an open note" loading="lazy" decoding="async" />
+              <img src={boardroom} width="1440" height="680"
+                alt="Boardroom’s Billion-Dollar Buyout Challenge landing page" loading="lazy" decoding="async" />
             </div>
             <div className={styles.scene} aria-hidden="true">
               <span className={styles.sun} data-sun="">

@@ -79,7 +79,3 @@
     h2 { font-size: 15px; }
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .scrollCue img { transform: rotate(180deg) !important; opacity: 1 !important; }
-}

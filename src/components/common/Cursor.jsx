@@ -3,15 +3,18 @@ import { motion } from "framer-motion";
 import styles from "../../styles/common/cursor.module.scss";
 
 function Cursor() {
-  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [position, setPosition] = useState(null);
   useEffect(() => {
     const mouseMove = (e) => {
       setPosition({ x: e.clientX, y: e.clientY });
     };
-    const desktop = window.matchMedia("screen and (width > 1024px)");
+    const desktop = window.matchMedia("screen and (width > 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
     const syncCursor = () => {
       if (desktop.matches) window.addEventListener("mousemove", mouseMove);
-      else window.removeEventListener("mousemove", mouseMove);
+      else {
+        window.removeEventListener("mousemove", mouseMove);
+        setPosition(null);
+      }
     };
     syncCursor();
     desktop.addEventListener("change", syncCursor);
@@ -20,8 +23,10 @@ function Cursor() {
       window.removeEventListener("mousemove", mouseMove);
     };
   }, []);
+  if (!position) return null;
   return (
     <motion.div
+      initial={false}
       className={styles.body}
       data-portfolio-cursor=""
       aria-hidden="true"

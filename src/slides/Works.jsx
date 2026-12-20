@@ -108,7 +108,7 @@ function ShootingStar({ visible }) {
   return <span className={styles.star} ref={star} aria-hidden="true" />;
 }
 
-function Trail({ progress, active, select }) {
+function Trail({ progress, active, select, manual }) {
   const curve = "M0 20 C100 12 300 28 400 20 S700 28 800 20";
   const remaining = useTransform(progress, value => 1 - value);
   return (
@@ -118,7 +118,7 @@ function Trail({ progress, active, select }) {
           <g key={layer} className={styles[layer]}>
             <path d={curve} />
             <motion.path d={curve} pathLength="1" strokeDasharray="1"
-              style={{ strokeDashoffset: remaining }} />
+              style={{ strokeDashoffset: manual ? 1 - active / (projects.length - 1) : remaining }} />
           </g>
         ))}
       </svg>
@@ -137,6 +137,27 @@ function Trail({ progress, active, select }) {
 export default function Works() {
   const section = useRef(null);
   const panel = useRef(null);
+  const content = useRef(null);
+  const [manual, setManual] = useState(false);
+
+  // When zoom or a short viewport leaves too little room to pin the panel,
+  // let the document scroll normally and keep the project buttons usable.
+  useEffect(() => {
+    const element = content.current;
+    const measure = () => {
+      const bottom = parseFloat(getComputedStyle(element).marginBottom);
+      setManual(element.offsetHeight + bottom + 24 > window.innerHeight);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    window.addEventListener("resize", measure);
+    measure();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+
   const reduced = useReducedMotion();
   const visible = useInView(panel);
   const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] });
@@ -148,11 +169,16 @@ export default function Works() {
   const night = useTransform(scrollYProgress, [0, .94], [0, 1]);
 
   useMotionValueEvent(scrollYProgress, "change", value => {
+    if (manual) return;
     const next = Math.round(value * last);
     if (active !== next) setActive(next);
   });
 
   function select(index) {
+    if (manual) {
+      setActive(index);
+      return;
+    }
     const container = section.current;
     const start = window.scrollY + container.getBoundingClientRect().top;
     const travel = container.offsetHeight - panel.current.offsetHeight;
@@ -163,7 +189,7 @@ export default function Works() {
   }
 
   return (
-    <div id="works" ref={section} className={styles.body}>
+    <div id="works" data-manual={manual} ref={section} className={styles.body}>
       <section className={styles.panel} ref={panel} data-visible={visible} aria-labelledby="works-title">
         <ProjectSky opacity={useNativeSky ? undefined : night} />
         <ShootingStar visible={visible} />
@@ -171,16 +197,16 @@ export default function Works() {
           <div className={styles.moon} />
         </motion.div>
         <ProjectRidge />
-        <div className={styles.content}>
+        <div ref={content} className={styles.content}>
           <h2 id="works-title">What I’ve built</h2>
-          <Trail progress={scrollYProgress} active={active} select={select} />
+          <Trail manual={manual} progress={scrollYProgress} active={active} select={select} />
           <div className={styles.layout}>
             <div className={styles.frame}>
               {projects.map((project, index) => (
                 <Preview key={project.repo} project={project} selected={index === active} />
               ))}
             </div>
-            <motion.div className={styles.copy} style={{ y: reduced ? 0 : listY }}>
+            <motion.div className={styles.copy} style={{ y: reduced || manual ? 0 : listY }}>
               {projects.map((project, index) => (
                 <article key={project.repo} inert={index !== active}
                   data-active={index === active} data-position={Math.sign(index - active)}>

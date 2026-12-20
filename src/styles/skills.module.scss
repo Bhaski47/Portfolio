@@ -43,7 +43,7 @@ section.body {
   }
 }
 
-.label, .status {
+.label {
   font-family: type.$body;
   font-size: type.$label;
   font-weight: 650;
@@ -103,8 +103,8 @@ section.body {
 
 .stages {
   display: grid;
-  grid-template-columns: repeat(3, 1fr) .78fr;
-  gap: 2%;
+  grid-template-columns: repeat(3, 1fr) .81fr;
+  gap: 1.15%;
 }
 
 .stage {
@@ -118,7 +118,7 @@ section.body {
   &::before {
     content: "";
     position: absolute;
-    inset: -10px 0 0;
+    inset: 0;
     border-radius: inherit;
     background: radial-gradient(ellipse at 14% 25%, #f276a837, transparent 75%);
     opacity: 0;
@@ -170,10 +170,12 @@ section.body {
   .node { background: $gold; border-color: type.$highlight; }
 }
 
-.stage li:hover, .stage[data-lit="true"] li:first-child, .stage[data-second="true"] li:last-child {
+@mixin active-tool {
   svg { stroke: var(--brand); }
   strong { color: type.$highlight; }
 }
+
+.stage[data-lit="true"] li { @include active-tool; }
 
 .bend {
   width: 0;
@@ -204,18 +206,11 @@ section.body {
 }
 
 .status {
-  display: flex;
-  gap: 9px;
-  align-items: center;
-  color: type.$highlight;
-  &::before {
-    content: "";
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: currentColor;
-  }
+  --live-play-state: paused;
+  font: 600 clamp(16px, 1.2vw, 18px) / 1.4 type.$body;
 }
+
+.flow[data-visible="true"] .status { --live-play-state: running; }
 
 .links {
   display: flex;
@@ -233,8 +228,7 @@ section.body {
     border-radius: 10px;
     @include type.action;
 
-    &:first-child { @include type.primary-action; }
-    &:last-child { @include type.secondary-action; }
+    @include type.primary-action;
   }
 }
 
@@ -358,6 +352,7 @@ section.body {
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .stage li:hover { @include active-tool; }
   :global(body):has(.body :is(.stage, .project):hover) :global([data-portfolio-cursor]) {
     filter: blur(6px);
   }
@@ -373,16 +368,6 @@ section.body {
   section.body { padding-block: 16px 32px; }
   .intro { margin-bottom: 24px; }
   .intro h2 { font-size: 5.6vw; }
-  .stages { grid-template-columns: 100%; gap: 8px; }
-  .stage {
-    display: grid;
-    grid-template-columns: 20% 1fr;
-    align-items: center;
-    padding: 10px 0 10px 38px;
-    h3 { font-size: 21px; }
-    ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  }
-  .node { position: absolute; left: 0; top: 50%; margin: -6px 0 0; }
   .bend { height: 36px; }
   .project { grid-template-columns: 41% 34% 1fr; }
   .scene { right: -18%; }
@@ -392,18 +377,74 @@ section.body {
 @media (max-width: 800px) {
   .intro { grid-template-columns: 1fr; gap: 10px; }
   .intro h2 { font-size: clamp(36px, 7vw, 54px); }
-  .stage { grid-template-columns: 1fr; gap: 10px; padding-left: 34px; }
-  .stage li { align-items: flex-start; }
   .project { grid-template-columns: 44% 33% 1fr; }
   .scene { bottom: 6%; right: -18%; }
   .links a { font-size: 14px; gap: 4px; }
+}
+
+@media (min-width: 768px) {
+  .flow { container-type: inline-size; }
+  .track { z-index: 1; }
+
+  .stage {
+    padding: max(14px, 1cqw) 0 max(18px, 1.75cqw);
+    border-radius: max(14px, 1.45cqw);
+    background: linear-gradient(150deg, #19152cbb 36%, #292039bc);
+
+    h3 {
+      text-align: center;
+      font: 700 max(21px, 2.3cqw) / 1.2 type.$display;
+    }
+
+    .body & > ul {
+      padding-inline: clamp(9px, 6cqw - 35px, 3.25cqw) 5%;
+      gap: max(14px, 1.2cqw);
+    }
+
+    li {
+      gap: clamp(6px, 2.5cqw - 13px, 1.55cqw);
+      svg { width: max(20px, 2.2cqw); height: auto; }
+      strong { font: 700 max(15px, 1.45cqw) / 1.4 type.$display; }
+      p { font: max(13px, 1.17cqw) / 1.4 type.$display; color: #f2eaf7; }
+    }
+  }
+
+  .node {
+    z-index: 2;
+    width: max(12px, 1.15cqw);
+    height: auto;
+    aspect-ratio: 1;
+    margin: max(14px, 1.35cqw) auto;
+    background: #161226;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  .stage { display: flex; flex-direction: column; }
+  .stage ul { flex: 1; grid-auto-rows: 1fr; }
+  .stage li { align-items: flex-start; }
+  .stage li svg { margin-top: 2px; }
+}
+
+@media (width < 768px) {
+  .stages { grid-template-columns: 100%; gap: 8px; }
+  .stage {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 10px 0 10px 34px;
+    h3 { font-size: 21px; }
+    ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    li { align-items: flex-start; }
+  }
+  .node { position: absolute; left: 0; top: 50%; margin: -6px 0 0; }
 }
 
 @media (max-width: 620px) {
   section.body { padding: 26px 5vw; }
   .intro h2 { font-size: clamp(32px, 8.4vw, 48px); }
   .intro .label { margin-bottom: 5px; }
-  .stage { padding: 8px 0 8px 28px; gap: 6px; }
+  .stage { padding: 8px 6px 8px 24px; gap: 6px; }
   .stage li {
     gap: 6px;
     svg { width: 19px; height: 19px; }
@@ -411,15 +452,37 @@ section.body {
     p { font: 14px / 1.35 type.$body; }
   }
   .stage h3 { font-size: 19px; }
-  .stages { gap: 4px; }
   .project { grid-template-columns: 100%; gap: 18px; }
-  .description, .frame { display: none; }
+  .description { display: none; }
+  .copy { min-height: 35vw; }
   .copy > p:not(.status) { max-width: 68%; font-size: 14px; }
   .copy h3 { font-size: 30px; }
   .scene { width: 85%; top: 0; right: -28%; bottom: auto; }
-  .links a { flex: 1; }
-  .links { white-space: nowrap; }
+
   .copy .stack { display: inline-block; background: #16132bcd; }
+}
+
+@media (max-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .stage {
+    --glow-origin: 6px;
+    @media (min-width: 768px) { --glow-origin: 50%; }
+    // Let the light travel from the node across the card during the hold.
+    &::before {
+      background: radial-gradient(ellipse at var(--glow-origin) 50%, #f276a84d, transparent 78%);
+      transform-origin: var(--glow-origin) 50%;
+      transform: scaleX(.25);
+      transition: opacity .32s ease-in, transform .55s ease-in-out;
+    }
+
+    &[data-lit="true"]::before {
+      transform: scaleX(1);
+      transition: opacity .48s ease-out, transform .72s cubic-bezier(.22, .68, .32, 1);
+    }
+
+    h3, strong { transition: color .4s ease-in-out; }
+    li svg { transition: stroke .4s ease-in-out; }
+    .node { transition: background-color .35s ease, border-color .35s ease; }
+  }
 }
 
 @media (max-width: 620px) and (max-height: 920px) {

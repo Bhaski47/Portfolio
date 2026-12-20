@@ -23,6 +23,7 @@ function createTile(scale) {
   canvas.width = Math.round(713 * scale);
   canvas.height = Math.round(420 * scale);
   const ctx = canvas.getContext("2d");
+  if (!ctx) return "none";
   ctx.scale(canvas.width / 713, canvas.height / 420);
   for (const [left, top, radius, alpha] of stars) {
     const x = 713 * left / 100;
