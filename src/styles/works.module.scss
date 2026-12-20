@@ -125,6 +125,7 @@ section.panel {
 }
 
 .mountains {
+  pointer-events: none;
   position: absolute;
   inset: auto 0 0;
   // Follow the visible bottom edge without scaling as the toolbar moves.
@@ -272,6 +273,23 @@ section.panel {
   .node::before { opacity: 1; transform: scale(1); }
   .name { color: type.$highlight; }
   .number { color: type.$accent; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .moon { position: relative; }
+
+  .moon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .28s ease-out;
+    box-shadow: 0 0 32px 9px #bfceff80, inset 0 0 18px #fff9;
+  }
+
+  .moon:hover::after { opacity: 1; }
 }
 
 .layout {

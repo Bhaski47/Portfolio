@@ -18,6 +18,13 @@
         color-scheme: dark;
         background-color: #0a1424;
       }
+      @media (forced-colors: none) {
+        ::selection {
+          background-color: #7fffe1;
+          color: #0a1424;
+          text-shadow: none;
+        }
+      }
       @media (prefers-reduced-motion: no-preference) {
         html { scroll-behavior: smooth; }
       }

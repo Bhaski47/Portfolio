@@ -119,6 +119,19 @@ section.body {
   transform: translate(var(--sun-x, 0px), var(--sun-y, -100vh));
 }
 
+@media (hover: hover) and (pointer: fine) {
+  // Let the circle receive hover through the transparent portrait image.
+  .portrait img { pointer-events: none; }
+  .sun {
+    pointer-events: auto;
+    &:hover { box-shadow: 0 0 60px 8px #f874bd70; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: box-shadow .28s ease-out;
+    }
+  }
+}
+
 @media (max-width: 1024px) {
   .body {
     --content-width: min(calc(100% - 48px), 560px);

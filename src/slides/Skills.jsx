@@ -229,9 +229,11 @@ export default function Skills() {
                 alt="Boardroom’s Billion-Dollar Buyout Challenge landing page" loading="lazy" decoding="async" />
             </div>
             <div className={styles.scene} aria-hidden="true">
-              <span className={styles.sun} data-sun="">
-                <span className={styles.glow} data-glow="" />
-                <span className={styles.ripple} />
+              <span className={styles.sky}>
+                <span className={styles.sun} data-sun="">
+                  <span className={styles.glow} data-glow="" />
+                  <span className={styles.ripple} />
+                </span>
               </span>
               <span className={styles.terrain}>
                 <span className={styles.ridge} />
