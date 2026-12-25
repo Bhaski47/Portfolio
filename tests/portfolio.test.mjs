@@ -96,7 +96,7 @@ test("keyboard navigation, project selection and local assets", async t => {
   assert.equal(await page.locator("#skills a").getAttribute("href"), "https://buyout-challenge.vercel.app/");
   assert.equal(await page.getByText("View source").count(), 0);
   for (const title of ["QuillPocket", "Clinic Management", "Artista", "QuillPocket"]) {
-    const button = page.locator("#works button").filter({ hasText: title });
+    const button = page.getByRole("button", { name: title, exact: true });
     await button.focus();
     await page.keyboard.press("Enter");
     await page.waitForFunction(name => document.querySelector("#works article[data-active=true] h3").textContent === name, title);
@@ -219,4 +219,319 @@ test("live labels shimmer without moving or duplicating the text", async t => {
     assert.ok(await label.evaluate(el => !el.getAnimations().length && getComputedStyle(el).color !== "rgba(0, 0, 0, 0)"));
     await page.emulateMedia({ reducedMotion: "no-preference" });
   }
+});
+
+test("multi-image carousels autoplay every 4s, loop, support drag/keyboard, pause on hover/focus/tab/offscreen", async t => {
+  const page = await openPortfolio(t, { reducedMotion: "no-preference", viewport: { width: 1280, height: 800 } });
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-01-01T00:00:00Z"));
+  await page.evaluate(() => document.querySelector("#works").scrollIntoView({ behavior: "instant" }));
+  await page.waitForSelector('#works section[data-visible=true]');
+  await page.waitForSelector('#works article[data-active=true] h3:has-text("QuillPocket")');
+  await page.clock.runFor(0);
+
+  const notesDot = page.getByRole("button", { name: "Notes workspace" });
+  const tasksDot = page.getByRole("button", { name: "My Tasks workspace" });
+  const visibleImg = () => page.locator('#works [role="region"] img[aria-hidden=false]');
+  const activeProject = () => page.locator('#works article[data-active=true] h3').textContent();
+
+  // No visible pause button and no previous/next arrow buttons or hitboxes.
+  assert.equal(await page.getByRole("button", { name: /pause slideshow|play slideshow/i }).count(), 0);
+  assert.equal(await page.locator('#works [aria-label^="Previous "]').count(), 0);
+  assert.equal(await page.locator('#works [aria-label^="Next "]').count(), 0);
+  const regionBox = await page.locator('#works [role="region"]').boundingBox();
+  const edgeHits = await page.evaluate(({ x, y, width, height }) => {
+    const left = document.elementFromPoint(x + 28, y + height / 2)?.closest("button");
+    const right = document.elementFromPoint(x + width - 28, y + height / 2)?.closest("button");
+    return [Boolean(left), Boolean(right)];
+  }, regionBox);
+  assert.deepEqual(edgeHits, [false, false]);
+
+  // Frame size stays identical across slide transitions (zero layout shift).
+  const initialBox = regionBox;
+
+  // Both local QuillPocket images decode with non-zero dimensions.
+  const sizes = await page.evaluate(async () => {
+    const imgs = [...document.querySelectorAll('#works [role="region"] img[alt]:not([alt=""])')];
+    for (const img of imgs) {
+      img.loading = "eager";
+      await img.decode();
+    }
+    return imgs.map(img => [img.naturalWidth, img.naturalHeight]);
+  });
+  assert.equal(sizes.length, 2);
+  for (const [w, h] of sizes) assert.ok(w > 0 && h > 0);
+
+  // Autoplays every 4s and wraps continuously back to slide 0.
+  assert.equal(await notesDot.getAttribute("aria-pressed"), "true");
+  assert.match(await visibleImg().getAttribute("alt"), /Notes workspace$/);
+  await page.clock.runFor(3999);
+  assert.equal(await notesDot.getAttribute("aria-pressed"), "true");
+  await page.clock.runFor(1);
+  assert.equal(await tasksDot.getAttribute("aria-pressed"), "true");
+  assert.match(await visibleImg().getAttribute("alt"), /My Tasks workspace$/);
+  assert.deepEqual(await page.locator('#works [role="region"]').boundingBox(), initialBox);
+  await page.clock.runFor(4000);
+  assert.equal(await notesDot.getAttribute("aria-pressed"), "true");
+
+  // Desktop mouse drag works in both directions, wraps, resets timer, and never changes project.
+  const drag = async (dx) => {
+    const cx = regionBox.x + regionBox.width / 2;
+    const cy = regionBox.y + regionBox.height / 2;
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    await page.mouse.move(cx + dx / 2, cy, { steps: 3 });
+    await page.mouse.move(cx + dx, cy, { steps: 3 });
+    await page.mouse.up();
+  };
+  await drag(-140);
+  assert.equal(await tasksDot.getAttribute("aria-pressed"), "true");
+  assert.equal(await activeProject(), "QuillPocket");
+  await drag(140);
+  assert.equal(await notesDot.getAttribute("aria-pressed"), "true");
+  assert.equal(await activeProject(), "QuillPocket");
+  await drag(140);
+  assert.equal(await tasksDot.getAttribute("aria-pressed"), "true");
+  await page.mouse.move(10, 10);
+  await page.clock.runFor(3000);
+  assert.equal(await tasksDot.getAttribute("aria-pressed"), "true");
+  await page.clock.runFor(1000);
+  assert.equal(await notesDot.getAttribute("aria-pressed"), "true");
+
+  // Hover pauses autoplay; leaving starts a fresh 4s timer.
+  await page.locator('#works [role="region"]').hover();
+  await page.clock.runFor(6000);
+  assert.equal(await notesDot.getAttribute("aria-pressed"), "true");
+  await page.mouse.move(10, 10);
+  await page.clock.runFor(3000);
+  assert.equal(await notesDot.getAttribute("aria-pressed"), "true");
+  await page.clock.runFor(1000);
+  assert.equal(await tasksDot.getAttribute("aria-pressed"), "true");
+
+  // Keyboard focus pauses autoplay, ArrowRight/ArrowLeft navigate, Escape toggles stop.
+  await page.getByRole("button", { name: "Artista", exact: true }).focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await notesDot.getAttribute("aria-pressed"), "true");
+  await page.keyboard.press("ArrowLeft");
+  assert.equal(await tasksDot.getAttribute("aria-pressed"), "true");
+  await page.clock.runFor(6000);
+  assert.equal(await tasksDot.getAttribute("aria-pressed"), "true");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "QuillPocket", exact: true }).focus();
+  await page.clock.runFor(8000);
+  assert.equal(await tasksDot.getAttribute("aria-pressed"), "true");
+
+  // Re-enable via Escape while focused inside, then blur to verify resume.
+  await page.getByRole("button", { name: "Artista", exact: true }).focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "QuillPocket", exact: true }).focus();
+  await page.clock.runFor(4000);
+  assert.equal(await notesDot.getAttribute("aria-pressed"), "true");
+
+  // Inactive tab pauses autoplay; returning resumes with a fresh 4s timer.
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await page.clock.runFor(8000);
+  assert.equal(await notesDot.getAttribute("aria-pressed"), "true");
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => false });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await page.clock.runFor(3000);
+  assert.equal(await notesDot.getAttribute("aria-pressed"), "true");
+  await page.clock.runFor(1000);
+  assert.equal(await tasksDot.getAttribute("aria-pressed"), "true");
+
+  // Clinic Management (3 images) has its own independent carousel with autoplay and drag, zero arrow buttons.
+  await page.getByRole("button", { name: "Clinic Management", exact: true }).click();
+  await page.waitForSelector('#works article[data-active=true] h3:has-text("Clinic")');
+  await page.clock.runFor(0);
+  assert.equal(await page.locator('#works [aria-label^="Previous "]').count(), 0);
+  assert.equal(await page.locator('#works [aria-label^="Next "]').count(), 0);
+  assert.match(await visibleImg().getAttribute("alt"), /Patient records$/);
+  await drag(140);
+  assert.match(await visibleImg().getAttribute("alt"), /Sign in$/);
+  assert.equal(await activeProject(), "Clinic Management");
+  await drag(-140);
+  assert.match(await visibleImg().getAttribute("alt"), /Patient records$/);
+  await page.mouse.move(10, 10);
+  await page.clock.runFor(4000);
+  assert.match(await visibleImg().getAttribute("alt"), /Billing$/);
+
+  // Returning to QuillPocket preserves its independent slide (My Tasks).
+  await page.getByRole("button", { name: "QuillPocket", exact: true }).click();
+  await page.waitForSelector('#works article[data-active=true] h3:has-text("QuillPocket")');
+  assert.match(await visibleImg().getAttribute("alt"), /My Tasks workspace$/);
+
+  // Single-image project (Artista) renders without carousel controls or region.
+  await page.getByRole("button", { name: "Artista", exact: true }).click();
+  await page.waitForSelector('#works article[data-active=true] h3:has-text("Artista")');
+  assert.equal(await page.locator('#works [role="region"]').count(), 0);
+  assert.equal(await page.locator('#works [aria-label^="Previous "]').count(), 0);
+  assert.equal(await page.locator('#works [aria-label^="Next "]').count(), 0);
+
+  // Scrolling offscreen (keeping QuillPocket selected) pauses autoplay until returning.
+  await page.getByRole("button", { name: "QuillPocket", exact: true }).click();
+  await page.waitForSelector('#works article[data-active=true] h3:has-text("QuillPocket")');
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForSelector('#works section[data-visible=false]', { state: "attached" });
+  await page.clock.runFor(10000);
+  assert.equal(await tasksDot.getAttribute("aria-pressed"), "true");
+  await page.evaluate(() => document.querySelector("#works").scrollIntoView({ behavior: "instant" }));
+  await page.waitForSelector('#works section[data-visible=true]');
+  await page.clock.runFor(4000);
+  assert.equal(await notesDot.getAttribute("aria-pressed"), "true");
+});
+
+test("carousels support mobile swipe, respect reduced motion, and ignore small gestures", async t => {
+  const page = await openPortfolio(t, { hasTouch: true, viewport: { width: 390, height: 844 } });
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-01-01T00:00:00Z"));
+  await page.evaluate(() => document.querySelector("#works").scrollIntoView({ behavior: "instant" }));
+  await page.waitForSelector('#works section[data-visible=true]');
+  await page.waitForSelector('#works article[data-active=true] h3:has-text("QuillPocket")');
+  await page.clock.runFor(0);
+
+  const notesDot = page.getByRole("button", { name: "Notes workspace" });
+  const tasksDot = page.getByRole("button", { name: "My Tasks workspace" });
+
+  // Reduced motion disables autoplay while keeping manual controls usable.
+  await page.clock.runFor(10000);
+  assert.equal(await notesDot.getAttribute("aria-pressed"), "true");
+
+  // Helper to dispatch pointer swipe across the viewport.
+  async function swipe(dx, dy = 0) {
+    const box = await page.locator('#works [role="region"]').boundingBox();
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.evaluate(({ x, y, dx, dy }) => {
+      const target = document.elementFromPoint(x, y);
+      target.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1, pointerType: "touch", clientX: x, clientY: y }));
+      target.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 1, pointerType: "touch", clientX: x + dx / 2, clientY: y + dy / 2 }));
+      target.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 1, pointerType: "touch", clientX: x + dx, clientY: y + dy }));
+      target.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 1, pointerType: "touch", clientX: x + dx, clientY: y + dy }));
+    }, { x, y, dx, dy });
+  }
+
+  // Minor gesture does not navigate.
+  await swipe(-10, 0);
+  assert.equal(await notesDot.getAttribute("aria-pressed"), "true");
+
+  // Swipe left moves forward; swipe right moves back.
+  await swipe(-120, 0);
+  assert.equal(await tasksDot.getAttribute("aria-pressed"), "true");
+  await swipe(120, 0);
+  assert.equal(await notesDot.getAttribute("aria-pressed"), "true");
+
+  // Tap pagination dot works.
+  await tasksDot.tap();
+  assert.equal(await tasksDot.getAttribute("aria-pressed"), "true");
+});
+
+test("project navigation suns only respond inside their circular surface", async t => {
+  const page = await openPortfolio(t, { viewport: { width: 1440, height: 900 } });
+  await page.evaluate(() => document.querySelector("#works").scrollIntoView({ behavior: "instant" }));
+  await page.waitForSelector('#works article[data-active=true] h3:has-text("QuillPocket")');
+
+  const activeTitle = () => page.locator("#works article[data-active=true] h3").textContent();
+  const names = ["QuillPocket", "Clinic Management", "Artista"];
+
+  // Probe every sun individually using real document.elementFromPoint, cursor, hover, and clicks.
+  for (let i = 0; i < names.length; i++) {
+    const targetName = names[i];
+    const startName = i === 0 ? "Artista" : "QuillPocket";
+    await page.getByRole("button", { name: startName, exact: true }).click();
+    await page.waitForFunction(n => document.querySelector("#works article[data-active=true] h3").textContent === n, startName);
+
+    const sun = page.getByRole("button", { name: targetName, exact: true });
+    const metrics = await sun.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const radius = r.width / 2;
+      const numEl = el.parentElement.querySelector("span");
+      const nameEl = el.parentElement.querySelectorAll("span")[1];
+      const nr = numEl.getBoundingClientRect();
+      const tr = nameEl.getBoundingClientRect();
+      const hit = (x, y) => {
+        const node = document.elementFromPoint(x, y);
+        return { isSun: node === el, cursor: node ? getComputedStyle(node).cursor : null };
+      };
+      return {
+        cx, cy, radius,
+        center: hit(cx, cy),
+        insideEdge: hit(cx + radius - 2, cy),
+        outsideRight: hit(cx + radius + 3, cy),
+        outsideLeft: hit(cx - radius - 3, cy),
+        outsideTop: hit(cx, cy - radius - 3),
+        outsideBottom: hit(cx, cy + radius + 3),
+        outerRing: hit(cx + radius * 1.35, cy),
+        farLeft: hit(cx - 100, cy),
+        farRight: hit(cx + 100, cy),
+        above: hit(cx, cy - 35),
+        below: hit(cx, cy + 35),
+        cornerTL: hit(r.left + 1, r.top + 1),
+        cornerTR: hit(r.right - 1, r.top + 1),
+        cornerBL: hit(r.left + 1, r.bottom - 1),
+        cornerBR: hit(r.right - 1, r.bottom - 1),
+        number: hit(nr.left + nr.width / 2, nr.top + nr.height / 2),
+        title: hit(tr.left + tr.width / 2, tr.top + tr.height / 2),
+        points: {
+          farLeft: [cx - 100, cy],
+          farRight: [cx + 100, cy],
+          outsideRight: [cx + radius + 3, cy],
+          above: [cx, cy - 35],
+          outerRing: [cx + radius * 1.35, cy],
+          cornerTL: [r.left + 1, r.top + 1],
+          number: [nr.left + nr.width / 2, nr.top + nr.height / 2],
+          title: [tr.left + tr.width / 2, tr.top + tr.height / 2],
+          insideEdge: [cx + radius - 2, cy],
+        },
+      };
+    });
+
+    // Hit testing and pointer cursor must match ONLY the visible circle.
+    assert.equal(metrics.center.isSun, true, `${targetName} center`);
+    assert.equal(metrics.center.cursor, "pointer", `${targetName} center cursor`);
+    assert.equal(metrics.insideEdge.isSun, true, `${targetName} insideEdge`);
+
+    for (const key of [
+      "outsideRight", "outsideLeft", "outsideTop", "outsideBottom",
+      "outerRing", "farLeft", "farRight", "above", "below",
+      "cornerTL", "cornerTR", "cornerBL", "cornerBR",
+      "number", "title",
+    ]) {
+      assert.equal(metrics[key].isSun, false, `${targetName} ${key} should not hit sun`);
+      assert.notEqual(metrics[key].cursor, "pointer", `${targetName} ${key} cursor should not be pointer`);
+    }
+
+    // Real mouse clicks outside the circle must leave selection unchanged.
+    for (const [label, [x, y]] of Object.entries(metrics.points)) {
+      if (label === "insideEdge") continue;
+      await page.mouse.click(x, y);
+      assert.equal(await activeTitle(), startName, `${targetName} click ${label} changed selection`);
+    }
+
+    // Clicking inside the circular edge must select the project.
+    await page.mouse.click(...metrics.points.insideEdge);
+    await page.waitForFunction(n => document.querySelector("#works article[data-active=true] h3").textContent === n, targetName);
+  }
+
+  // Connecting line midpoint between sun 0 and sun 1 must not trigger selection.
+  await page.getByRole("button", { name: "QuillPocket", exact: true }).click();
+  await page.waitForFunction(() => document.querySelector("#works article[data-active=true] h3").textContent === "QuillPocket");
+  const midLine = await page.evaluate(() => {
+    const btns = [...document.querySelectorAll('#works [aria-labelledby^="works-project-"]')];
+    const r0 = btns[0].getBoundingClientRect();
+    const r1 = btns[1].getBoundingClientRect();
+    const x = (r0.left + r0.width / 2 + r1.left + r1.width / 2) / 2;
+    const y = r0.top + r0.height / 2;
+    return [x, y];
+  });
+  await page.mouse.click(...midLine);
+  assert.equal(await activeTitle(), "QuillPocket");
 });

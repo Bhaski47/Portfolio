@@ -3,7 +3,9 @@ import {
   motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useTransform,
 } from "framer-motion";
 import ProjectSky, { ProjectRidge } from "../components/feature/ProjectSky";
+import ProjectCarousel from "../components/feature/ProjectCarousel";
 import quill from "../assets/img/quillpocket-workspace.webp";
+import quillTasks from "../assets/img/quillpocket-my-tasks.webp";
 import artista from "../assets/img/artista.webp";
 import dashboard from "../assets/img/Clinic Management/dashboard.png";
 import login from "../assets/img/Clinic Management/login.png";
@@ -17,7 +19,7 @@ const projects = [
     title: "QuillPocket",
     tools: ["Next.js", "React", "TypeScript", "Java", "Spring Boot", "MySQL"],
     description: "I paired a notes editor with a task calendar. You can tag notes by topic and pin the ones you use most.",
-    images: [[quill, "Notes list and editor"]],
+    images: [[quill, "Notes workspace"], [quillTasks, "My Tasks workspace"]],
     repo: "QuillPocket",
     url: "https://quillpocket.vercel.app/",
   },
@@ -39,22 +41,16 @@ const projects = [
   },
 ];
 
-function Preview({ project, selected }) {
-  const [slide, setSlide] = useState(0);
+function Preview({ project, selected, visible }) {
   return (
     <div className={styles.preview} aria-hidden={!selected}>
-      {project.images.map(([image, label], index) => (
-        <img key={image} src={image} alt={project.title + " — " + label}
-          aria-hidden={slide !== index} loading="lazy" decoding="async" />
-      ))}
-      {project.images.length > 1 && selected && (
-        <div className={styles.slides}>
-          {project.images.map(([, label], index) => (
-            <button key={label} type="button" aria-label={label}
-              aria-pressed={index === slide} onClick={() => setSlide(index)} />
-          ))}
-        </div>
-      )}
+      <ProjectCarousel
+        title={project.title}
+        images={project.images}
+        selected={selected}
+        visible={visible}
+        autoplay={project.images.length > 1}
+      />
     </div>
   );
 }
@@ -123,12 +119,17 @@ function Trail({ progress, active, select, manual }) {
         ))}
       </svg>
       {projects.map((project, index) => (
-        <button key={project.repo} type="button" aria-pressed={index === active}
-          onClick={() => select(index)}>
-          <span className={styles.node} />
+        <div key={project.repo} className={styles.stop}>
+          <button
+            type="button"
+            className={styles.node}
+            aria-labelledby={`works-project-${project.repo}`}
+            aria-pressed={index === active}
+            onClick={() => select(index)}
+          />
           <span className={styles.number}>0{index + 1}</span>
-          <span className={styles.name}>{project.title}</span>
-        </button>
+          <span id={`works-project-${project.repo}`} className={styles.name}>{project.title}</span>
+        </div>
       ))}
     </div>
   );
@@ -159,7 +160,7 @@ export default function Works() {
   }, []);
 
   const reduced = useReducedMotion();
-  const visible = useInView(panel);
+  const visible = useInView(panel, { amount: 0.01 });
   const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] });
   const [active, setActive] = useState(0);
   const listY = useTransform(scrollYProgress, [0, 1], [".75svh", "-.75svh"]);
@@ -203,7 +204,7 @@ export default function Works() {
           <div className={styles.layout}>
             <div className={styles.frame}>
               {projects.map((project, index) => (
-                <Preview key={project.repo} project={project} selected={index === active} />
+                <Preview key={project.repo} project={project} selected={index === active} visible={visible} />
               ))}
             </div>
             <motion.div className={styles.copy} style={{ y: reduced || manual ? 0 : listY }}>
